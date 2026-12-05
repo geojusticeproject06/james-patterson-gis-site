@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map library · James Patterson GIS</title>
+<meta name="description" content="A library of finished maps by James Patterson: the Soil to Soul chapter maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: one committed dark "night survey sheet" world. Forest ink ground, parchment type, gold for
+   action, canopy green and survey red as map inks. Layout: a map sheet. Left-aligned, numbered
+   sheets (sections), mono marginalia carrying real coordinates and counts. */
+:root{
+  --ink:#0d1b17; --ink-2:#132721; --line:#27413a; --paper:#efe9da; --muted:#9db3a9;
+  --gold:#e6b43c; --canopy:#58b98a; --survey:#e0563c; --water:#5aa9c9;
+  --display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.02;letter-spacing:-.02em}
+.rise{transform:translateY(18px);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.rise.in{transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ink) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em}
+.brand i{width:14px;height:14px;border:2px solid var(--gold);border-radius:50%;position:relative;display:block}
+.brand i::after{content:"";position:absolute;inset:3px;background:var(--gold);border-radius:50%;animation:ping 2.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(3.2);opacity:0}}
+.links{display:flex;gap:clamp(12px,2.4vw,28px);flex-wrap:wrap}
+.links a{text-decoration:none;font-size:15px;color:var(--muted);padding:6px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.links a:hover{color:var(--paper);border-color:var(--gold)}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><i aria-hidden="true"></i>James Patterson GIS</a>
+    <nav class="links" aria-label="Site"><a href="index.html#leadership">Leadership</a><a href="index.html#storymaps">StoryMaps</a><a href="library.html" aria-current="page" style="color:var(--paper);border-color:var(--gold)">Map library</a><a href="index.html#atlas">Atlas</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a></nav>
+  </div>
+</header>
+<style>
+.top{padding:clamp(36px,6vw,72px) 0 18px}
+.top h1{font-size:clamp(40px,6.4vw,84px);font-weight:800}
+.top p{max-width:62ch;color:#d9d6c8;margin:16px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 6px}
+.filters button{font:500 14px var(--body);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.coll{padding:26px 0 10px;border-top:1px solid var(--line);margin-top:22px}
+.coll[hidden]{display:none}
+.coll-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap;margin-bottom:16px}
+.coll-head h2{font-size:clamp(24px,3vw,36px);font-weight:800}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.map{all:unset;box-sizing:border-box;cursor:zoom-in;display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .25s,border-color .25s}
+.map:hover,.map:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.map:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.map img{display:block;width:100%;height:210px;object-fit:cover;object-position:top left;background:#fff}
+.cap{display:grid;gap:4px;padding:12px 14px 14px}
+.cap b{font-family:var(--display);font-size:16.5px;line-height:1.2}
+.cap span{font-size:13.5px;color:var(--muted)}
+dialog{border:1px solid var(--line);background:var(--ink);color:var(--paper);padding:0;border-radius:14px;max-width:min(1500px,96vw);width:96vw;max-height:94vh}
+dialog::backdrop{background:#000c}
+.dl-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dl-bar b{font-family:var(--display);font-size:17px}
+.dl-bar div{display:flex;gap:8px}
+.dl-bar button{font:600 14px var(--body);background:transparent;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer}
+.dl-bar button:hover{border-color:var(--gold)}
+.dl-img{overflow:auto;max-height:calc(94vh - 110px);background:#fff}
+.dl-img img{display:block;width:100%;height:auto}
+.dl-cap{padding:10px 16px;font-size:14px;color:var(--muted)}
+footer{margin:48px 0 32px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<main class="wrap">
+  <div class="top">
+    <span class="mono">6 finished maps · Soil to Soul</span>
+    <h1>Map library</h1>
+    <p>Finished cartography, shown at reading size. Select a map to open it. The six maps share one projection family, one palette and one type system, so the series reads as a single argument.</p>
+      </div>
+<section class="coll" data-g="s2s"><div class="coll-head"><h2>Soil to Soul: chapter maps</h2><span class="mono">The GeoJustice Project · for The 1526 Project · 2026 · 6 maps</span></div><div class="lib"><button type="button" class="map" data-src="maps/soil-to-soul-3.jpg" data-t="Figure 1. From Kongo and the Lowcountry to the Alabama Black Belt" data-d="African embarkation regions and the generalized route of the Middle Passage."><img src="maps/soil-to-soul-3.jpg" alt="Figure 1. From Kongo and the Lowcountry to the Alabama Black Belt" width="1600" height="1128" loading="lazy"><span class="cap"><b>Figure 1. From Kongo and the Lowcountry to the Alabama Black Belt</b><span>African embarkation regions and the generalized route of the Middle Passage.</span></span></button><button type="button" class="map" data-src="maps/soil-to-soul-6.jpg" data-t="Figure 2. From the Gullah Geechee Coast to the Alabama Black Belt" data-d="The forced walks from North Carolina to Gee&#x27;s Bend, 1816 and 1846."><img src="maps/soil-to-soul-6.jpg" alt="Figure 2. From the Gullah Geechee Coast to the Alabama Black Belt" width="1600" height="1397" loading="lazy"><span class="cap"><b>Figure 2. From the Gullah Geechee Coast to the Alabama Black Belt</b><span>The forced walks from North Carolina to Gee&#x27;s Bend, 1816 and 1846.</span></span></button><button type="button" class="map" data-src="maps/soil-to-soul-1.jpg" data-t="Figure 3. Indigenous Homelands Taken by Treaty, Alabama, 1802 to 1835" data-d="Land cessions by nation and year from the federal schedule."><img src="maps/soil-to-soul-1.jpg" alt="Figure 3. Indigenous Homelands Taken by Treaty, Alabama, 1802 to 1835" width="1178" height="1600" loading="lazy"><span class="cap"><b>Figure 3. Indigenous Homelands Taken by Treaty, Alabama, 1802 to 1835</b><span>Land cessions by nation and year from the federal schedule.</span></span></button><button type="button" class="map" data-src="maps/soil-to-soul-2.jpg" data-t="Figure 4. The Alabama Black Belt Today" data-d="Percent of residents who are Black by county, with the 18 Black Belt counties outlined."><img src="maps/soil-to-soul-2.jpg" alt="Figure 4. The Alabama Black Belt Today" width="1178" height="1600" loading="lazy"><span class="cap"><b>Figure 4. The Alabama Black Belt Today</b><span>Percent of residents who are Black by county, with the 18 Black Belt counties outlined.</span></span></button><button type="button" class="map" data-src="maps/soil-to-soul-5.jpg" data-t="Figure 5. Camden and Gee&#x27;s Bend: River, Ferry and Courthouse" data-d="The Alabama River, the ferry and the road to the county seat."><img src="maps/soil-to-soul-5.jpg" alt="Figure 5. Camden and Gee&#x27;s Bend: River, Ferry and Courthouse" width="1600" height="1351" loading="lazy"><span class="cap"><b>Figure 5. Camden and Gee&#x27;s Bend: River, Ferry and Courthouse</b><span>The Alabama River, the ferry and the road to the county seat.</span></span></button><button type="button" class="map" data-src="maps/soil-to-soul-4.jpg" data-t="Figure 6. Heir Property in Gee&#x27;s Bend and the Scattered Heirs" data-d="Owners and acres by title status, and where the tax bill is mailed."><img src="maps/soil-to-soul-4.jpg" alt="Figure 6. Heir Property in Gee&#x27;s Bend and the Scattered Heirs" width="1473" height="1600" loading="lazy"><span class="cap"><b>Figure 6. Heir Property in Gee&#x27;s Bend and the Scattered Heirs</b><span>Owners and acres by title status, and where the tax bill is mailed.</span></span></button></div></section>
+
+  <footer class="mono"><span>&copy; 2026 James Patterson GIS</span><span>Cartography: James Patterson III</span></footer>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dl-bar"><b id="dlg-t"></b><div><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="close">Close</button></div></div>
+  <div class="dl-img"><img id="dlg-i" alt=""></div>
+  <div class="dl-cap" id="dlg-d"></div>
+</dialog>
+<script>
+(function(){
+  var maps=[].slice.call(document.querySelectorAll('.map')), dlg=document.getElementById('dlg'), i=0;
+  function vis(){ return maps.filter(function(m){ return !m.closest('.coll').hidden; }); }
+  function show(n){ var v=vis(); i=(n+v.length)%v.length; var m=v[i];
+    document.getElementById('dlg-i').src=m.dataset.src; document.getElementById('dlg-i').alt=m.dataset.t;
+    document.getElementById('dlg-t').textContent=m.dataset.t; document.getElementById('dlg-d').textContent=m.dataset.d+'  ('+(i+1)+' of '+v.length+')'; }
+  maps.forEach(function(m){ m.addEventListener('click',function(){ show(vis().indexOf(m)); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); }); });
+  document.getElementById('close').addEventListener('click',function(){ dlg.close(); });
+  document.getElementById('prev').addEventListener('click',function(){ show(i-1); });
+  document.getElementById('next').addEventListener('click',function(){ show(i+1); });
+  dlg.addEventListener('click',function(ev){ if(ev.target===dlg) dlg.close(); });
+  document.addEventListener('keydown',function(ev){ if(!dlg.open) return; if(ev.key==='ArrowRight') show(i+1); if(ev.key==='ArrowLeft') show(i-1); });
+  [].forEach.call(document.querySelectorAll('.filters button'),function(b){ b.addEventListener('click',function(){
+    [].forEach.call(document.querySelectorAll('.filters button'),function(o){ o.setAttribute('aria-pressed',o===b?'true':'false'); });
+    [].forEach.call(document.querySelectorAll('.coll'),function(c){ c.hidden = !(b.dataset.f==='all'||c.dataset.g===b.dataset.f); }); }); });
+})();
+</script>
+</body>
+</html>
