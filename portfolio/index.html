@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>James Patterson GIS | Private portfolio</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0d1b17;color:#efe9da;font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:420px}
+.k{font:500 12px/1 ui-monospace,"IBM Plex Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#58b98a}
+h1{font-size:30px;line-height:1.15;margin:14px 0 10px;text-wrap:balance}
+p{color:#b9c2b6;margin:0 0 22px}
+label{display:block;font-size:14px;margin-bottom:8px}
+input{width:100%;font:inherit;color:#efe9da;background:#12241f;border:1px solid #2b4038;border-radius:10px;padding:13px 14px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #e6b43c;outline-offset:2px}
+button{margin-top:14px;width:100%;font:600 16px/1 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#0d1b17;background:#e6b43c;border:0;border-radius:10px;padding:15px;cursor:pointer}
+button[disabled]{opacity:.6;cursor:progress}
+#msg{min-height:24px;margin-top:14px;color:#f08a73;font-size:14px}
+a{color:#efe9da}
+.back{display:inline-block;margin-top:26px;font-size:14px;color:#b9c2b6}
+</style>
+</head>
+<body>
+<main>
+  <span class="k">James Patterson GIS</span>
+  <h1>Private portfolio</h1>
+  <p>This is the full portfolio, shared by invitation. Enter the password you were given.</p>
+  <form id="f" autocomplete="off">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button id="go" type="submit">Open portfolio</button>
+    <div id="msg" role="alert"></div>
+  </form>
+  <a class="back" href="/">Back to jamespattersongis.com</a>
+</main>
+<script>
+(function(){
+  var PAGES={index:1,library:1,trails:1}, q=new URLSearchParams(location.search).get('p')||'index'; if(!PAGES[q]) q='index';
+  var msg=document.getElementById('msg'), go=document.getElementById('go'), f=document.getElementById('f');
+  function b2u(s){ return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);}); }
+  function u2b(u){ var s=''; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); }
+  function nameOf(raw,path){ var p=new TextEncoder().encode(path), b=new Uint8Array(raw.length+p.length); b.set(raw); b.set(p,raw.length);
+    return crypto.subtle.digest('SHA-256',b).then(function(h){ return Array.prototype.map.call(new Uint8Array(h).slice(0,10),function(x){return ('0'+x.toString(16)).slice(-2);}).join(''); }); }
+  function open(raw){
+    return nameOf(raw,q+'.html').then(function(n){ return fetch('d/'+n+'.bin',{cache:'no-cache'}); }).then(function(r){ if(!r.ok) throw new Error('load'); return r.arrayBuffer(); })
+      .then(function(buf){ return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12)); }); })
+      .then(function(pt){ var html=new TextDecoder().decode(pt); document.open(); document.write(html); document.close(); });
+  }
+  var saved=null; try{ saved=sessionStorage.getItem('jpgis_k'); }catch(e){}
+  if(saved){ open(b2u(saved)).catch(function(){ try{ sessionStorage.removeItem('jpgis_k'); }catch(e){} }); }
+  f.addEventListener('submit',function(ev){ ev.preventDefault(); msg.textContent=''; go.disabled=true; go.textContent='Opening';
+    fetch('key.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('nokey'); return r.json(); }).then(function(kj){
+      var pw=new TextEncoder().encode(document.getElementById('pw').value);
+      return crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']).then(function(base){
+        return crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(kj.salt),iterations:kj.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']); })
+      .then(function(kek){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(kj.iv)},kek,b2u(kj.wrapped)); });
+    }).then(function(rawBuf){ var raw=new Uint8Array(rawBuf); try{ sessionStorage.setItem('jpgis_k',u2b(raw)); }catch(e){} return open(raw); })
+    .catch(function(e){ go.disabled=false; go.textContent='Open portfolio';
+      msg.textContent = e && e.message==='nokey' ? 'This page is not active yet. Check back shortly.' : (e && e.message==='load' ? 'The portfolio could not be loaded. Try again.' : 'That password did not work. Check it and try again.'); });
+  });
+})();
+</script>
+</body>
+</html>
